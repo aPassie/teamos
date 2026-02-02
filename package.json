@@ -1,0 +1,28 @@
+{
+  "name": "teamos",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "web",
+    "workers/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter @teamos/web dev",
+    "build": "bun --filter @teamos/web build && bun --filter @teamos/api build && bun --filter @teamos/realtime build && bun --filter @teamos/workflows build",
+    "lint": "bun --filter @teamos/web lint",
+    "typecheck": "bun --filter '*' typecheck",
+    "test": "GOCACHE=$PWD/.cache/go-build go test ./services/scoring/..."
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}
