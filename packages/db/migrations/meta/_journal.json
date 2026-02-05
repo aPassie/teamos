@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1780179086117,
+      "tag": "0000_aromatic_annihilus",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1780254989369,
+      "tag": "0001_glorious_oracle",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780349222444,
+      "tag": "0002_add_perf_indexes",
+      "breakpoints": true
+    }
+  ]
+}
