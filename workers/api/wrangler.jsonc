@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "teamos-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-30",
+  // Place the worker near the Neon database region to cut worker->DB latency.
+  "placement": { "mode": "smart" },
+  // In-datacenter binding to the realtime worker (avoids a public worker->worker hop
+  // when broadcasting standups). Falls back to REALTIME_URL locally if unset.
+  "services": [
+    { "binding": "REALTIME", "service": "teamos-realtime" }
+  ],
+  "vars": {
+    "SCORING_SERVICE_URL": "http://localhost:8080"
+  }
+}

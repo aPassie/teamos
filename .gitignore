@@ -41,6 +41,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare wrangler local state
+.wrangler
+**/.wrangler
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
