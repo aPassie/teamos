@@ -7,6 +7,7 @@ export type Env = {
   SCORING_SERVICE_URL: string;
   REALTIME?: Fetcher;
   REALTIME_URL?: string;
+  REALTIME_SECRET?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
   R2_PUBLIC_URL?: string;
