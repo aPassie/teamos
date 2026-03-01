@@ -1,0 +1,23 @@
+{
+  "name": "@teamos/workflows",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@teamos/ai": "workspace:*",
+    "@teamos/db": "workspace:*",
+    "@teamos/digest": "workspace:*",
+    "drizzle-orm": "^0.45.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260529.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.53.0"
+  }
+}

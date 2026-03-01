@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "teamos-workflows",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-30",
+  "placement": { "mode": "smart" },
+  "triggers": {
+    "crons": ["0 8 * * 1"]
+  },
+  "workflows": [
+    {
+      "name": "weekly-digest",
+      "binding": "DIGEST_WORKFLOW",
+      "class_name": "WeeklyDigestWorkflow"
+    }
+  ],
+  "vars": {
+    "GEMINI_MODEL": "gemini-flash-latest"
+  }
+}
