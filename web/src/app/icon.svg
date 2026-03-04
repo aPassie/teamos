@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Solid Yellow Background Squircle -->
+  <rect width="32" height="32" rx="8" fill="#fff35a" />
+  
+  <!-- Custom Delta Crate Portal Brand Logo in Solid Dark Slate -->
+  <g transform="translate(4, 4)" stroke="#070707" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Top Face -->
+    <path d="M12 3 L4 7 L12 11 L20 7 Z" />
+    <!-- Outer Walls -->
+    <path d="M4 7 V17 L12 21 M20 7 V17 L12 21" />
+    <!-- Center Crease -->
+    <path d="M12 15 V21" opacity="0.5" />
+    <!-- Delta Triangle -->
+    <path d="M12 8 L8 15 H16 Z" fill="#070707" fill-opacity="0.15" />
+    <!-- Centroid Spark Node -->
+    <circle cx="12" cy="12.6" r="1.5" fill="#070707" />
+  </g>
+</svg>
