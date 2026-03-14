@@ -1293,12 +1293,49 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
   color: #111;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .landing-arrow-dark {
   width: 50px;
   border-color: transparent;
   background: #f3f2ee;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-hero-card:hover .landing-arrow,
+.landing-hero-card:focus-within .landing-arrow,
+.landing-metric-card:hover .landing-arrow,
+.landing-metric-card:focus-within .landing-arrow {
+  transform: scale(1.14);
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.landing-talent-card:hover .landing-arrow-dark,
+.landing-talent-card:focus-within .landing-arrow-dark {
+  transform: scale(1.14);
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.landing-arrow:hover {
+  transform: scale(1.22) !important;
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.landing-arrow-dark:hover {
+  transform: scale(1.22) !important;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .landing-metric-grid {
@@ -1464,22 +1501,31 @@ h1, h2, h3, h4, h5, h6 {
 
 .landing-media img {
   object-fit: cover;
-  filter: grayscale(1) contrast(1.14) brightness(0.86);
+  filter: contrast(1.08) brightness(1.02);
   transform: scale(1.25) translate(3%, -2%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-talent-card:hover .landing-media img {
+  transform: scale(1.3) translate(2%, -1%);
 }
 
 .landing-media span {
   position: absolute;
-  top: 26px;
-  left: 28px;
-  min-width: 96px;
+  top: 24px;
+  left: 24px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: #f3f2ee;
   color: #111;
-  font-size: clamp(16px, 1.15vw, 20px);
-  font-weight: 900;
-  line-height: 1.22;
+  font-family: var(--font-heading);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
   text-align: center;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .landing-talent-copy {
