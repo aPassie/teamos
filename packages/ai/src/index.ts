@@ -1,4 +1,4 @@
-// all ai calls go through here — gemini with structured json output, deterministic mock when no api key
+// all ai calls go through here — gemini with structured json output; throws when no api key is configured, never silently fakes a response
 
 export type AiPromptVersion = "research-synthesis:v1" | "weekly-digest:v1";
 
@@ -205,89 +205,10 @@ export async function runAiJson<TOutput>(
   inputData?: any,
   config?: AiConfig,
 ): Promise<TOutput> {
-  if (config?.apiKey) {
-    const model = config.model || DEFAULT_MODEL;
-    const prompt = buildPrompt(promptVersion, inputData);
-    return callGemini<TOutput>(config.apiKey, model, prompt, schemaFor(promptVersion));
+  if (!config?.apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured — AI features are unavailable until it is set.");
   }
-  return runMock<TOutput>(promptVersion, inputData);
-}
-
-async function runMock<TOutput>(promptVersion: AiPromptVersion, inputData?: any): Promise<TOutput> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
-
-  if (promptVersion.startsWith("research-synthesis")) {
-    const entries = inputData?.entries || [];
-    const keywords = entries.map((e: any) => String(e.rawContent).toLowerCase()).join(" ");
-
-    const painPoints: PainPoint[] = [
-      {
-        title: "Information Fragmentation across Tools",
-        frequency: entries.length > 0 ? entries.length : 5,
-        description:
-          "Teams lose context and design decisions because they are scattered across Notion, Jira, Slack, and Miro.",
-      },
-      {
-        title: "Friction in Cross-Discipline Collaboration",
-        frequency: keywords.includes("needs") || keywords.includes("blocker") ? 4 : 3,
-        description:
-          "Designers and engineers face latency resolving blocking issues due to the lack of a shared hub.",
-      },
-      {
-        title: "Disconnection Between User Research and Product Backlog",
-        frequency: keywords.includes("backlog") || keywords.includes("research") ? 3 : 2,
-        description:
-          "Engineers do not fully trust prioritisations because the supporting research is kept separate.",
-      },
-    ];
-
-    const output: ResearchSynthesisOutput = {
-      painPoints: painPoints.slice(0, 5),
-      workarounds: [
-        "Product managers copy-paste interview notes into Slack to keep engineers informed.",
-        "Designers attach Figma links inside Jira tickets, which engineers often miss.",
-        "Teams hold 30-minute sync meetings just to resolve simple dependency blocks.",
-      ],
-      howMightWe: [
-        "How might we bridge raw user research quotes directly into backlog items so priorities are clear?",
-        "How might we surface cross-discipline dependencies in a daily activity stream to unblock teammates faster?",
-        "How might we automate the weekly digest so teams spend less time in status meetings?",
-      ],
-    };
-    return output as unknown as TOutput;
-  }
-
-  if (promptVersion.startsWith("weekly-digest")) {
-    const standups = inputData?.standups || [];
-    const research = inputData?.research || [];
-    const backlog = inputData?.backlog || [];
-
-    const completed = standups.map((s: any) => s.yesterday).filter(Boolean);
-    const blockers = standups
-      .map((s: any) => s.blockers)
-      .filter((b: any) => b && !["no blockers", "none"].includes(String(b).toLowerCase()));
-
-    const output: WeeklyDigestOutput = {
-      shipped:
-        completed.length > 0
-          ? completed.slice(0, 3).join("; ")
-          : "Workspace shell, role model, standup contract, and research-to-backlog schema.",
-      blockers:
-        blockers.length > 0
-          ? blockers.slice(0, 2).join(". ")
-          : "Coordination overhead between designers and engineers on analytics event naming.",
-      researchPriority:
-        research.length > 0
-          ? `Based on ${research.length} new research entr${research.length === 1 ? "y" : "ies"}, evidence-linked backlog review is the strongest recurring need.`
-          : "Research signals indicate linking backlog cards to raw interview quotes increases engineering trust.",
-      unresolvedNeeds: "A designer is still awaiting engineering feedback on onboarding drop-off patterns.",
-      suggestedFocus:
-        backlog.length > 0
-          ? `Define acceptance criteria for the top story: "${String(backlog[0].title).slice(0, 60)}".`
-          : "Make the backlog evidence review fully usable before layering in more AI.",
-    };
-    return output as unknown as TOutput;
-  }
-
-  throw new Error(`Unsupported prompt version: ${promptVersion}`);
+  const model = config.model || DEFAULT_MODEL;
+  const prompt = buildPrompt(promptVersion, inputData);
+  return callGemini<TOutput>(config.apiKey, model, prompt, schemaFor(promptVersion));
 }
