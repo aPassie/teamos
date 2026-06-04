@@ -106,9 +106,8 @@ export function researchRoutes(router: Router) {
         },
         { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL },
       );
-    } catch (e: any) {
-      console.error("Research synthesis AI call failed:", e);
-      return corsJson({ error: "AI_REQUEST_FAILED", message: e?.message || "AI request failed" }, { status: 502 });
+    } catch {
+      return corsJson({ error: "AI request failed" }, { status: 502 });
     }
 
     const { generatedAt } = await repo.research.upsertSynthesis(parsed.data.workspaceId, output);

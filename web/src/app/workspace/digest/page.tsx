@@ -43,8 +43,7 @@ export default function DigestPage() {
       if (activeMember) {
         setReceivesEmail(activeMember.receivesDigestEmail);
       }
-    } catch (e) {
-      console.error("Failed to load weekly digest page data:", e);
+    } catch {
     } finally {
       setIsLoading(false);
     }

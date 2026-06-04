@@ -14,5 +14,4 @@ export type Env = {
   MAILCHANNELS_URL?: string;
   MAIL_FROM?: string;
   RESEARCH_FILES?: R2Bucket;
-  DEV_AUTH_BYPASS?: string;
 };

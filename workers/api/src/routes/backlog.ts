@@ -42,9 +42,11 @@ export function backlogRoutes(router: Router) {
     }
 
     const backlogId = crypto.randomUUID();
-    const linkedEntries = parsed.data.researchEntryIds || [];
-
-    const entries = await repo.research.byIds(linkedEntries);
+    const requestedEntryIds = parsed.data.researchEntryIds || [];
+    const entries = (await repo.research.byIds(requestedEntryIds)).filter(
+      (e) => e.workspaceId === parsed.data.workspaceId,
+    );
+    const linkedEntries = entries.map((e) => e.id);
     const dates = entries.map((e) => e.entryDate).sort();
     const newestDate = dates.length > 0 ? dates[dates.length - 1] : null;
     const quoteFor = (entryId: string) => {

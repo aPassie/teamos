@@ -15,7 +15,5 @@ export async function broadcastStandup(env: Env, workspaceId: string, payload: u
     } else {
       await fetch(`${env.REALTIME_URL || "http://localhost:8788"}${path}`, init);
     }
-  } catch (e) {
-    console.error("Failed to broadcast real-time event through Durable Object:", e);
-  }
+  } catch {}
 }

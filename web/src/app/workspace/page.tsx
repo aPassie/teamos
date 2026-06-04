@@ -87,8 +87,7 @@ export default function StandupsPage() {
       const data = await fetchApi<any>(`/standups?workspaceId=${workspaceId}&date=${date}`);
       setStandups(data.standups || []);
       setUnresolvedNeeds(data.unresolvedNeeds || []);
-    } catch (e) {
-      console.error("Failed to load standups:", e);
+    } catch {
     } finally {
       setIsLoading(false);
     }
@@ -111,13 +110,10 @@ export default function StandupsPage() {
             loadStandups();
           }
         }
-      } catch (e) {
-        console.error("Failed to process sync event:", e);
-      }
+      } catch {}
     };
 
     window.addEventListener("workspace-event", handleWorkspaceEvent);
-    console.log("Listening to synchronized workspace events from Layout");
 
     return () => {
       window.removeEventListener("workspace-event", handleWorkspaceEvent);

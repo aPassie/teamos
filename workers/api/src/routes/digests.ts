@@ -37,9 +37,8 @@ export function digestRoutes(router: Router) {
         apiKey: env.GEMINI_API_KEY,
         model: env.GEMINI_MODEL,
       });
-    } catch (e: any) {
-      console.error("Weekly digest AI call failed:", e);
-      return corsJson({ error: "AI_REQUEST_FAILED", message: e?.message || "AI request failed" }, { status: 502 });
+    } catch {
+      return corsJson({ error: "AI request failed" }, { status: 502 });
     }
 
     const digestId = crypto.randomUUID();

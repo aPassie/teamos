@@ -163,6 +163,7 @@ export interface Repository {
     listUnresolved(workspaceId: string): Promise<UnresolvedNeed[]>;
     create(data: NewNeed): Promise<void>;
     resolve(needId: string): Promise<void>;
+    findWorkspace(needId: string): Promise<string | null>;
     resolveTargetingRole(workspaceId: string, role: TeamRole): Promise<void>;
   };
   research: {

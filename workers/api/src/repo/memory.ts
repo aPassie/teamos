@@ -212,6 +212,11 @@ export const memoryRepository: Repository = {
         if (n.id === needId) { n.resolved = true; n.resolvedAt = new Date().toISOString(); }
       }
     },
+    async findWorkspace(needId) {
+      const need = store.needs.find((n) => n.id === needId);
+      if (!need) return null;
+      return store.standups.find((s) => s.id === need.standupId)?.workspaceId ?? null;
+    },
     async resolveTargetingRole(workspaceId, role) {
       const ids = new Set(store.standups.filter((s) => s.workspaceId === workspaceId).map((s) => s.id));
       for (const n of store.needs) {

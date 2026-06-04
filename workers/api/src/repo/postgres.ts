@@ -129,6 +129,15 @@ export function postgresRepository(db: Db): Repository {
           .set({ resolved: true, resolvedAt: new Date() })
           .where(eq(crossDisciplineNeeds.id, needId));
       },
+      async findWorkspace(needId) {
+        const rows = await db
+          .select({ workspaceId: standups.workspaceId })
+          .from(crossDisciplineNeeds)
+          .innerJoin(standups, eq(crossDisciplineNeeds.standupId, standups.id))
+          .where(eq(crossDisciplineNeeds.id, needId))
+          .limit(1);
+        return rows[0]?.workspaceId ?? null;
+      },
       async resolveTargetingRole(workspaceId, role) {
         await db
           .update(crossDisciplineNeeds)

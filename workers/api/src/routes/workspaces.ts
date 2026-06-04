@@ -42,10 +42,13 @@ export function workspaceRoutes(router: Router) {
     }
     const wsMembers = await repo.members.listByWorkspace(params.id);
     const currentUser = wsMembers.find((m) => m.authUserId === user.authUserId);
+    if (!currentUser) {
+      return corsJson({ error: "Not a member of this workspace" }, { status: 403 });
+    }
     return corsJson({
       workspace: ws,
       members: wsMembers,
-      activeUserRole: currentUser ? currentUser.role : null,
+      activeUserRole: currentUser.role,
     });
   });
 
@@ -58,6 +61,9 @@ export function workspaceRoutes(router: Router) {
     const caller = await repo.members.findByUser(parsed.data.workspaceId, user.authUserId);
     if (!caller) {
       return corsJson({ error: "Not a member of this workspace" }, { status: 403 });
+    }
+    if (caller.role !== "PM") {
+      return corsJson({ error: "Only a PM can invite teammates" }, { status: 403 });
     }
 
     const memberId = crypto.randomUUID();

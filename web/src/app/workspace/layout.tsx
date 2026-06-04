@@ -29,6 +29,7 @@ import { Modal, ModalCancelButton, ModalFooter } from "@/components/modal";
 import { RoleBadge } from "@/components/role-badge";
 import { SelectMenu } from "@/components/select-menu";
 import { Tooltip } from "@/components/tooltip";
+import { authClient } from "@/lib/auth-client";
 import { fetchApi } from "@/lib/api";
 import { resetDemo } from "@/lib/demo-api";
 import { displayName, initials } from "@/lib/people";
@@ -118,9 +119,7 @@ export default function WorkspaceLayout({
       setMe(meData);
       const org = await fetchApi<any>("/organization");
       setPendingInvites(org.invitations || []);
-    } catch (e) {
-      console.error("Failed to load account:", e);
-    }
+    } catch {}
   };
 
   const planLabel = (p?: string) => (p === "ENTERPRISE" ? "Enterprise" : "Growth");
@@ -138,9 +137,7 @@ export default function WorkspaceLayout({
         if (!list.some((w) => w.id === active)) active = list[0].id;
         setWorkspaceId(active);
       }
-    } catch (e) {
-      console.error("Failed to load workspaces:", e);
-    }
+    } catch {}
   };
 
   useEffect(() => {
@@ -162,9 +159,7 @@ export default function WorkspaceLayout({
         setMembers(data.members || []);
         setActiveUserRole(data.activeUserRole);
       }
-    } catch (e) {
-      console.error("Failed to load workspace details:", e);
-    }
+    } catch {}
   };
 
   useEffect(() => {
@@ -174,45 +169,38 @@ export default function WorkspaceLayout({
   useEffect(() => {
     if (!workspaceId) return;
     if (process.env.NEXT_PUBLIC_DEMO !== "0") return;
-    const defaultDoUrl = "http://localhost:8788";
-    const baseDoUrl = process.env.NEXT_PUBLIC_REALTIME_URL || defaultDoUrl;
-    const sseUrl = `${baseDoUrl}/events?workspaceId=${workspaceId}`;
-
-    console.log("Layout connecting to Durable Object SSE at:", sseUrl);
-    let es: EventSource;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
+    let es: EventSource | undefined;
     let reconnectTimeout: any;
+    let closed = false;
 
-    const connect = () => {
+    const connect = async () => {
+      if (closed) return;
       try {
+        const tokenResponse = await authClient.token();
+        const token = tokenResponse.data?.token;
+        if (!token) return;
+        const sseUrl = `${apiBase}/standups/stream?workspaceId=${workspaceId}&token=${encodeURIComponent(token)}`;
         es = new EventSource(sseUrl);
 
-        es.onopen = () => {
-          console.log("Layout SSE connected successfully!");
-        };
-
         es.onerror = () => {
-          console.warn("Layout SSE connection error, reconnecting...");
           if (es) es.close();
-          reconnectTimeout = setTimeout(connect, 5000);
+          if (!closed) reconnectTimeout = setTimeout(connect, 5000);
         };
 
         es.addEventListener("message", (event: MessageEvent) => {
           try {
             const data = JSON.parse(event.data);
-            const customEvent = new CustomEvent("workspace-event", { detail: data });
-            window.dispatchEvent(customEvent);
-          } catch (e) {
-            console.error("Layout SSE event parse error:", e);
-          }
+            window.dispatchEvent(new CustomEvent("workspace-event", { detail: data }));
+          } catch {}
         });
-      } catch (err) {
-        console.error("Layout SSE failed to connect:", err);
-      }
+      } catch {}
     };
 
     connect();
 
     return () => {
+      closed = true;
       if (es) es.close();
       if (reconnectTimeout) clearTimeout(reconnectTimeout);
     };

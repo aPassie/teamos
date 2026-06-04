@@ -9,8 +9,5 @@
   // when broadcasting standups). Falls back to REALTIME_URL locally if unset.
   "services": [
     { "binding": "REALTIME", "service": "teamos-realtime" }
-  ],
-  "vars": {
-    "SCORING_SERVICE_URL": "http://localhost:8080"
-  }
+  ]
 }

@@ -1,4 +1,4 @@
-// verifies better-auth jwts via remote jwks; only mocks a user when dev bypass is explicitly enabled, else fails closed
+// verifies better-auth jwts via remote jwks; always fails closed when there is no valid token
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 export interface AuthUser {
@@ -10,10 +10,7 @@ type VerifyOptions = {
   jwksUrl?: string;
   issuer?: string;
   audience?: string;
-  allowDevMock?: boolean;
 };
-
-const DEV_MOCK_USER: AuthUser = { authUserId: "user_mock_pm", email: "mira@teamos.dev" };
 
 let jwksUrlCache: string | null = null;
 let jwksSet: ReturnType<typeof createRemoteJWKSet> | null = null;
@@ -30,10 +27,10 @@ export async function verifyBetterAuthToken(
   authHeader: string | null,
   options: VerifyOptions,
 ): Promise<AuthUser | null> {
-  const { jwksUrl, issuer, audience, allowDevMock } = options;
+  const { jwksUrl, issuer, audience } = options;
 
   if (!jwksUrl) {
-    return allowDevMock ? DEV_MOCK_USER : null;
+    return null;
   }
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -61,8 +58,7 @@ export async function verifyBetterAuthToken(
           : "mira@teamos.dev";
 
     return { authUserId: payload.sub, email };
-  } catch (error) {
-    console.error("Token verification error:", error);
+  } catch {
     return null;
   }
 }

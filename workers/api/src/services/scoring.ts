@@ -30,9 +30,7 @@ async function callGoScore(env: Env, items: ScoringItem[]): Promise<ScoredItem[]
       const body: any = await res.json();
       return (body.items as ScoredItem[]) || [];
     }
-  } catch (e) {
-    console.error("Go scoring service unreachable, using local fallback:", e);
-  }
+  } catch {}
   return null;
 }
 

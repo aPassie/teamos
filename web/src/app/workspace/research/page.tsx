@@ -51,8 +51,7 @@ export default function ResearchVaultPage() {
 
       const synthData = await fetchApi<any>(`/research/synthesis?workspaceId=${workspaceId}`);
       setSynthesis(synthData.synthesis || null);
-    } catch (e) {
-      console.error("Failed to load research vault data:", e);
+    } catch {
     } finally {
       setIsLoading(false);
     }

@@ -29,6 +29,7 @@ export const auth = betterAuth({
   appName: "TeamOS",
   basePath: "/api/auth",
   baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : [],
   database,
   emailAndPassword: {
     enabled: true,

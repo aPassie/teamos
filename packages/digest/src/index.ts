@@ -191,7 +191,6 @@ export async function sendDigestEmails({
   recipients,
 }: SendDigestEmailsArgs): Promise<{ sent: number; skipped: boolean }> {
   if (!mailFrom) {
-    console.warn("Digest email skipped: MAIL_FROM is not configured.");
     return { sent: 0, skipped: true };
   }
 
@@ -221,15 +220,10 @@ export async function sendDigestEmails({
         }),
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`Failed to send digest email to ${recipient.email}:`, errorText);
-      } else {
+      if (response.ok) {
         sent++;
       }
-    } catch (error) {
-      console.error(`Failed to send digest email to ${recipient.email}:`, error);
-    }
+    } catch {}
   }
 
   return { sent, skipped: false };

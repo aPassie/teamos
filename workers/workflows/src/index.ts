@@ -44,13 +44,11 @@ export class WeeklyDigestWorkflow extends WorkflowEntrypoint<Env, DigestParams> 
 export default {
   async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     if (!env.DATABASE_URL) {
-      console.warn("Weekly digest cron skipped: DATABASE_URL is not configured.");
       return;
     }
 
     const db = createDb(env.DATABASE_URL);
     const workspaceIds = await listActiveWorkspaceIds(db);
-    console.log(`Weekly digest cron: scheduling ${workspaceIds.length} workspace digest(s).`);
 
     for (const workspaceId of workspaceIds) {
       await env.DIGEST_WORKFLOW.create({ params: { workspaceId } });

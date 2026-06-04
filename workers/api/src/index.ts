@@ -29,11 +29,13 @@ export default {
       return corsJson({ ok: true, service: "teamos-api" });
     }
 
-    const user = await verifyBetterAuthToken(request.headers.get("authorization"), {
+    const queryToken = url.pathname === "/standups/stream" ? url.searchParams.get("token") : null;
+    const authHeader =
+      request.headers.get("authorization") ?? (queryToken ? `Bearer ${queryToken}` : null);
+    const user = await verifyBetterAuthToken(authHeader, {
       jwksUrl: env.BETTER_AUTH_JWKS_URL,
       issuer: env.BETTER_AUTH_JWT_ISSUER,
       audience: env.BETTER_AUTH_JWT_AUDIENCE,
-      allowDevMock: env.DEV_AUTH_BYPASS === "1",
     });
     if (!user) {
       return corsJson({ error: "Unauthorized" }, { status: 401 });
@@ -44,9 +46,8 @@ export default {
     try {
       const response = await router.handle({ request, url, env, user, repo });
       return response ?? corsJson({ error: "Route not found" }, { status: 404 });
-    } catch (e: any) {
-      console.error("API handler execution error:", e);
-      return corsJson({ error: "Internal Server Error", message: e?.message || "Unknown error" }, { status: 500 });
+    } catch {
+      return corsJson({ error: "Internal Server Error" }, { status: 500 });
     }
   },
 };

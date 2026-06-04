@@ -23,12 +23,7 @@ export async function fetchApi<T>(
       if (tokenResponse.data?.token) {
         token = tokenResponse.data.token;
       }
-      if (tokenResponse.error) {
-        console.warn("BetterAuth token retrieval bypassed:", tokenResponse.error);
-      }
-    } catch (error) {
-      console.warn("BetterAuth token retrieval bypassed:", error);
-    }
+    } catch {}
   }
 
   const headers = new Headers(options.headers);

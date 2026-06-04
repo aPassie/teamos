@@ -5,12 +5,15 @@ import { broadcastStandup } from "../services/realtime";
 import type { Router } from "../router";
 
 export function standupRoutes(router: Router) {
-  router.get("/standups", async ({ url, repo }) => {
+  router.get("/standups", async ({ url, repo, user }) => {
     const workspaceId = url.searchParams.get("workspaceId");
     const date = url.searchParams.get("date") || new Date().toISOString().split("T")[0];
     const q = workspaceQuerySchema.safeParse({ workspaceId });
     if (!q.success) {
       return corsJson({ error: "Invalid request", issues: q.error.issues }, { status: 400 });
+    }
+    if (!(await repo.members.findByUser(q.data.workspaceId, user.authUserId))) {
+      return corsJson({ error: "Not a member of this workspace" }, { status: 403 });
     }
 
     const allMembers = await repo.members.listByWorkspace(q.data.workspaceId);
@@ -95,12 +98,45 @@ export function standupRoutes(router: Router) {
     return corsJson({ ok: true, standup: eventPayload });
   });
 
-  router.post("/needs/:id/resolve", async ({ params, repo }) => {
+  router.post("/needs/:id/resolve", async ({ params, repo, user }) => {
     const parsed = resolveNeedSchema.safeParse({ needId: params.id });
     if (!parsed.success) {
       return corsJson({ error: "Invalid request", issues: parsed.error.issues }, { status: 400 });
     }
+    const workspaceId = await repo.needs.findWorkspace(parsed.data.needId);
+    if (!workspaceId) {
+      return corsJson({ error: "Need not found" }, { status: 404 });
+    }
+    if (!(await repo.members.findByUser(workspaceId, user.authUserId))) {
+      return corsJson({ error: "Not a member of this workspace" }, { status: 403 });
+    }
     await repo.needs.resolve(parsed.data.needId);
     return corsJson({ ok: true });
+  });
+
+  router.get("/standups/stream", async ({ url, env, repo, user }) => {
+    const q = workspaceQuerySchema.safeParse({ workspaceId: url.searchParams.get("workspaceId") });
+    if (!q.success) {
+      return corsJson({ error: "Invalid request", issues: q.error.issues }, { status: 400 });
+    }
+    if (!(await repo.members.findByUser(q.data.workspaceId, user.authUserId))) {
+      return corsJson({ error: "Not a member of this workspace" }, { status: 403 });
+    }
+    const path = `/events?workspaceId=${q.data.workspaceId}`;
+    const init: RequestInit = { headers: { "x-internal-secret": env.REALTIME_SECRET ?? "" } };
+    const upstream = env.REALTIME
+      ? await env.REALTIME.fetch(new Request(`https://realtime${path}`, init))
+      : await fetch(`${env.REALTIME_URL || "http://localhost:8788"}${path}`, init);
+    if (!upstream.ok || !upstream.body) {
+      return corsJson({ error: "Realtime feed unavailable" }, { status: 502 });
+    }
+    return new Response(upstream.body, {
+      headers: {
+        "content-type": "text/event-stream",
+        "cache-control": "no-cache",
+        "connection": "keep-alive",
+        "access-control-allow-origin": "*",
+      },
+    });
   });
 }

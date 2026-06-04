@@ -60,8 +60,7 @@ export default function BacklogPage() {
 
       const researchData = await fetchApi<any>(`/research?workspaceId=${workspaceId}`);
       setResearchEntries(researchData.entries || []);
-    } catch (e) {
-      console.error("Failed to load backlog page data:", e);
+    } catch {
     } finally {
       setIsLoading(false);
     }
